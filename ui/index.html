@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discovery Tester</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Social Media Reach</p>
+        <h1>Discovery Tester</h1>
+        <p class="subhead">Run keyword-based discovery across YouTube, Instagram, and X without using the terminal.</p>
+      </header>
+
+      <section class="card">
+        <form id="discovery-form">
+          <div class="field">
+            <label for="keywords">Keywords (comma-separated)</label>
+            <textarea id="keywords" rows="3" placeholder="computer science, affordable laptops in india"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Platforms</label>
+            <div class="checkboxes">
+              <label><input type="checkbox" value="youtube" checked /> YouTube</label>
+              <label><input type="checkbox" value="instagram" checked /> Instagram</label>
+              <label><input type="checkbox" value="twitter" /> X / Twitter</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="limit">Limit</label>
+            <input id="limit" type="number" min="5" max="200" value="50" />
+          </div>
+
+          <div class="field">
+            <label><input type="checkbox" id="brand-enabled" /> Include brand-fit scoring</label>
+          </div>
+
+          <div class="field" id="brand-fields">
+            <label for="brand-category">Brand category</label>
+            <select id="brand-category">
+              <option value="education">Education</option>
+              <option value="beauty">Beauty</option>
+              <option value="finance">Finance</option>
+              <option value="lifestyle">Lifestyle</option>
+              <option value="d2c">D2C</option>
+              <option value="saas">SaaS</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="field" id="brand-offering-field">
+            <label for="brand-offering">Brand offering</label>
+            <input id="brand-offering" type="text" placeholder="assessment ecosystem partnerships" />
+          </div>
+
+          <div class="field" id="brand-keywords-field">
+            <label for="brand-keywords">Brand keywords (comma-separated)</label>
+            <textarea id="brand-keywords" rows="2" placeholder="olympiad, mock tests, scholarship"></textarea>
+          </div>
+
+          <div class="field">
+            <label><input type="checkbox" id="send-email" /> Send emails via Gmail SMTP</label>
+          </div>
+
+          <div class="field" id="email-map-field">
+            <label for="email-map">Email map (one per line: @handle,email)</label>
+            <textarea id="email-map" rows="3" placeholder="@creator,creator@email.com"></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="submit">Run discovery</button>
+            <button type="button" id="clear-btn" class="secondary">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="results-header">
+          <h2>Results</h2>
+          <span id="status">Idle</span>
+        </div>
+        <pre id="output" class="output">{
+  "status": "waiting"
+}</pre>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
