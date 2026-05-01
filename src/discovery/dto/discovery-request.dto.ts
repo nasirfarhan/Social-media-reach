@@ -1,19 +1,30 @@
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsEmail, IsIn, IsInt, IsOptional, IsString, Max, Min, ValidateNested } from "class-validator";
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, ValidateNested } from "class-validator";
 import { Type } from "class-transformer";
+
+export class EmailRecipientDto {
+  @IsString()
+  @MaxLength(64)
+  handle!: string;
+
+  @IsEmail()
+  email!: string;
+}
 
 export class BrandProfileDto {
   @IsString()
   @IsIn(["education", "beauty", "finance", "lifestyle", "d2c", "saas", "other"])
   category!: "education" | "beauty" | "finance" | "lifestyle" | "d2c" | "saas" | "other";
 
+  @IsOptional()
   @IsString()
-  offering!: string;
+  @MaxLength(120)
+  offering?: string;
 
+  @IsOptional()
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayMaxSize(12)
   @IsString({ each: true })
-  keywords!: string[];
+  keywords?: string[];
 }
 
 export class DiscoveryRequestDto {
@@ -38,4 +49,14 @@ export class DiscoveryRequestDto {
   @ValidateNested()
   @Type(() => BrandProfileDto)
   brand?: BrandProfileDto;
+
+  @IsOptional()
+  @IsBoolean()
+  sendEmail?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => EmailRecipientDto)
+  emailRecipients?: EmailRecipientDto[];
 }

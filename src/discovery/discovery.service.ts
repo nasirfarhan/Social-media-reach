@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException } from "@nestjs/common";
-import { DiscoveryRequestDto } from "./dto/discovery-request.dto";
+import { BrandProfileDto, DiscoveryRequestDto } from "./dto/discovery-request.dto";
 import { DiscoveredCreator } from "./discovery.result";
 import { DiscoveryPlatform } from "./discovery.types";
 import { discoverYouTubeCreators } from "./providers/youtube.provider";
@@ -38,16 +38,16 @@ export class DiscoveryService {
     const filtering = filterCreators(discovered, acceptedKeywords);
     const segments = segmentCreators(filtering.passed);
 
-    const brandFit = request.brand
-      ? scoreBrandFit(filtering.passed, {
-          category: request.brand.category,
-          offering: request.brand.offering,
-          keywords: request.brand.keywords
-        })
+    const normalizedBrand = request.brand
+      ? this.normalizeBrandProfile(request.brand, acceptedKeywords)
       : undefined;
 
-    const outreach = request.brand
-      ? generateOutreachMessages(filtering.passed, request.brand, brandFit, segments)
+    const brandFit = normalizedBrand
+      ? scoreBrandFit(filtering.passed, normalizedBrand)
+      : undefined;
+
+    const outreach = normalizedBrand
+      ? generateOutreachMessages(filtering.passed, normalizedBrand, brandFit, segments)
       : undefined;
     const emailDispatch = await this.dispatchEmailsIfRequested(outreach, request);
 
@@ -58,6 +58,18 @@ export class DiscoveryService {
     return keywords
       .map((keyword) => keyword.trim().toLowerCase())
       .filter((keyword) => keyword.length >= 3);
+  }
+
+  private normalizeBrandProfile(brand: BrandProfileDto, fallbackKeywords: string[]) {
+    const normalizedKeywords = (brand.keywords || [])
+      .map((keyword) => keyword.trim())
+      .filter((keyword) => keyword.length > 0);
+
+    return {
+      category: brand.category,
+      offering: (brand.offering || "").trim() || "custom collaboration",
+      keywords: normalizedKeywords.length > 0 ? normalizedKeywords : fallbackKeywords
+    };
   }
 
   private async discoverPlatform(platform: DiscoveryPlatform, keywords: string[], limit: number): Promise<DiscoveredCreator[]> {

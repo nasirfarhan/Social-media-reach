@@ -87,3 +87,87 @@ To auto-send outreach emails, pass:
 Run the API locally and open the hosted UI:
 - Start the API with `npm run start:dev`
 - Visit `http://localhost:3000/`
+
+---
+
+## System Architecture Diagram
+
+```mermaid
+flowchart LR
+  A[Discovery] --> B[Enrichment]
+  B --> C[Personalization]
+  C --> D[Outreach]
+```
+
+## Workflow Explanation (Step-by-Step)
+
+1. **Discovery**
+  - Accepts runtime keywords + optional platforms.
+  - Dispatches platform-specific discovery jobs (YouTube/Instagram/Twitter).
+2. **Filtering**
+  - Applies follower range, geo relevance, and activity checks.
+  - Removes duplicates across platforms.
+3. **Enrichment**
+  - Expands creator profiles with profile URLs, themes, and contact signals.
+4. **Segmentation**
+  - Clusters filtered creators into content-based segments.
+5. **Brand Fit Scoring (Optional)**
+  - Calculates a relevance score and a collaboration mapping.
+6. **Personalization (Optional)**
+  - Generates outreach messages using brand + creator signals.
+7. **Outreach Dispatch (Optional)**
+  - Sends emails via SMTP when `sendEmail` + `emailRecipients` are provided.
+
+## Sample Enriched Creator Output (Schema)
+
+```json
+{
+  "platform": "instagram",
+  "handle": "@creator",
+  "profileUrl": "https://instagram.com/creator",
+  "matchedKeywords": ["olympiad", "math tricks"],
+  "followers": 24000,
+  "region": "India",
+  "lastActiveAt": "2026-04-28T10:00:00.000Z",
+  "themes": ["education", "exam prep"],
+  "contact": {
+   "email": "creator@example.com",
+   "source": "bio"
+  }
+}
+```
+
+## Sample Generated Outreach Messages
+
+**Email (60-90 words)**
+
+```text
+Hi @creator,
+
+I have been following your recent exam-prep tips, especially the way you break down olympiad problems into quick, repeatable steps. We are building an assessment ecosystem for students and would love to explore a collaboration that highlights practice-driven learning. If you are open, I can share a few formats that align with your current content themes. Happy to tailor this around your audience preferences.
+
+Thanks!
+```
+
+**Instagram DM (15-30 words)**
+
+```text
+Loved your olympiad breakdowns. We are building a student assessment platform and would love a quick collab chat if you are open.
+```
+
+## Automation Execution Explanation
+
+**API workflow (pseudo-pipeline)**
+
+```text
+POST /discovery/search
+  -> discover creators per platform
+  -> filter + segment creators
+  -> if brand provided:
+     score brand fit
+     generate outreach messages
+  -> if sendEmail true:
+     map handles to emails
+     send via SMTP
+  -> return discovery + outreach results
+```

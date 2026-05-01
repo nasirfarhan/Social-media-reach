@@ -22,7 +22,7 @@ form.addEventListener("submit", async (event) => {
     .filter(Boolean);
 
   const limit = Number(document.getElementById("limit").value || 50);
-  const platforms = Array.from(form.querySelectorAll("input[type=checkbox]:checked"))
+  const platforms = Array.from(form.querySelectorAll("input[name=platform]:checked"))
     .map((input) => input.value);
 
   const payload = { keywords, platforms, limit };
